@@ -189,7 +189,7 @@ h2{font-size:21px;margin:0 0 13px}h3{font-size:17px;margin:8px 0}p{margin:8px 0 
 <body>
 <main>
 <header class="brand"><span class="mascot" aria-hidden="true"><img src="/marsie/portret.png" width="70" height="70" alt=""></span><div><h1>Freaky Weer</h1><div class="sub">Het weer leeft met Marsie</div></div></header>
-<section class="panel"><div class="toolbar"><label for="place">Plaats</label><select id="place"><option value="schiedam">Schiedam</option><option value="rotterdam">Rotterdam</option><option value="vlaardingen">Vlaardingen</option><option value="hoek">Hoek van Holland</option><option value="herwijnen">Herwijnen</option><option value="custom" hidden>Andere locatie</option></select><button id="refresh">&#8635; Vernieuwen</button></div><div class="location-search"><input id="placeSearch" type="search" placeholder="Andere plaats of adres zoeken (bijv. Delft)" aria-label="Andere locatie zoeken" maxlength="150"><button type="button" id="findPlace">Zoek locatie</button><button type="button" id="myLocation">Mijn locatie</button></div><p class="status small" id="locationStatus" role="status">Kies een vaste plaats, zoek een andere locatie of gebruik je eigen locatie.</p><p class="status" id="status" role="status">Freaky haalt weergegevens op...</p></section>
+<section class="panel"><div class="toolbar"><label for="place">Plaats</label><select id="place"><option value="schiedam">Schiedam</option><option value="rotterdam">Rotterdam</option><option value="vlaardingen">Vlaardingen</option><option value="hoek">Hoek van Holland</option><option value="herwijnen">Herwijnen</option><option value="custom" hidden>Andere locatie</option></select><button id="refresh">&#8635; Vernieuwen</button><button type="button" id="openP2000">P2000</button></div><div class="location-search"><input id="placeSearch" type="search" placeholder="Andere plaats of adres zoeken (bijv. Delft)" aria-label="Andere locatie zoeken" maxlength="150"><button type="button" id="findPlace">Zoek locatie</button><button type="button" id="myLocation">Mijn locatie</button></div><p class="status small" id="locationStatus" role="status">Kies een vaste plaats, zoek een andere locatie of gebruik je eigen locatie.</p><p class="status" id="status" role="status">Freaky haalt weergegevens op...</p></section>
 <nav aria-label="Onderdelen van Freaky Weer" role="tablist" id="tabs">
 <button type="button" role="tab" data-tab="actueel" aria-selected="true">Actueel</button>
 <button type="button" role="tab" data-tab="uren" aria-selected="false">24 uur</button>
@@ -477,6 +477,16 @@ window.FreakyMoodDiagnostics={snapshot:freakySnapshot,mood:freakyMoodFor};
 
 function render(){if(!state.weather){if(state.tab==='verkeer')$('content').innerHTML=renderTraffic();return;}const w=state.weather;let html='';switch(state.tab){case 'actueel':html=renderActual(w);break;case 'uren':html=renderHours(w);break;case 'dagen':html=renderDays(w);break;case 'extreem':html=renderExtreme(w);break;case 'verkeer':html=renderTraffic(w);break;case 'motor':html=renderMotor(w);break;case 'wijk':html=renderWijk();break;} $('content').innerHTML=sceneHtml(state.tab,w)+html}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>active(b.dataset.tab)));
+$('openP2000').addEventListener('click',()=>{
+ const p=places[state.place],q=new URLSearchParams();
+ if(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)){
+  q.set('lat',p.lat.toFixed(3));q.set('lon',p.lon.toFixed(3));
+  if(/^[\p{L}][\p{L}\p{M} .'\u2019-]{0,69}$/u.test(p.name))q.set('name',p.name);
+  if(state.place!=='custom'){q.set('scope','city');q.set('city',p.name);}
+  else{q.set('scope','radius');q.set('radius','5');}
+ }
+ location.href='/p2000.php?'+q.toString();
+});
 $('place').addEventListener('change',()=>{state.place=$('place').value;load()});
 $('refresh').addEventListener('click',()=>load(true));
 $('findPlace').addEventListener('click',findPlace);
